@@ -1,0 +1,87 @@
+// App-wide theme: Bootstrap 5.3 built from serve. design tokens.
+// Imported once in src/index.jsx (replaces bootstrap.min.css).
+
+@import "tokens";
+
+// Bootstrap overrides (must come before Bootstrap is imported)
+$primary:   $navy-600;
+$secondary: $neutral-600;
+$success:   $green-600;
+$info:      $navy-400;
+$warning:   $gold-500;
+$danger:    $red-600;
+$light:     $neutral-100;
+$dark:      $navy-900;
+$admin:     $gold-500;
+
+$theme-colors: (
+  "primary":   $primary,
+  "secondary": $secondary,
+  "success":   $success,
+  "info":      $info,
+  "warning":   $warning,
+  "danger":    $danger,
+  "light":     $light,
+  "dark":      $dark,
+  "admin":     $admin, // .btn-admin, .bg-admin, .badge.text-bg-admin, .border-admin
+);
+
+// Text on colored fills: auto-pick navy-900 or white, whichever passes 4.5:1
+$min-contrast-ratio:   4.5;
+$color-contrast-dark:  $navy-900;
+$color-contrast-light: $neutral-0;
+
+$body-bg:          $neutral-50;
+$body-color:       $neutral-900;
+$secondary-color:  $neutral-600;
+$border-color:     $neutral-200;
+$link-color:       $navy-500;
+$link-hover-color: $navy-700;
+
+$font-family-sans-serif:  $font-sans;
+$font-family-monospace:   $font-mono;
+$headings-font-family:    $font-heading;
+$headings-font-weight:    600;
+$headings-color:          $navy-800;
+$navbar-brand-font-size:  1.5rem;
+
+$border-radius:    $radius;
+$border-radius-sm: $radius-sm;
+$border-radius-lg: $radius-card;
+$card-border-color: $neutral-200;
+$card-box-shadow:   $shadow-card;
+
+$input-focus-border-color: $navy-300;
+$focus-ring-color:         rgba($navy-400, 0.35);
+
+// Load Bootstrap's variables first so the "admin" color can be added to the
+// subtle/emphasis maps that alerts, list groups and *-subtle utilities use.
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+
+$theme-colors-text:          map-merge($theme-colors-text,          ("admin": $gold-800));
+$theme-colors-bg-subtle:     map-merge($theme-colors-bg-subtle,     ("admin": $gold-50));
+$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, ("admin": $gold-200));
+$theme-colors-text-dark:          map-merge($theme-colors-text-dark,          ("admin": $gold-200));
+$theme-colors-bg-subtle-dark:     map-merge($theme-colors-bg-subtle-dark,     ("admin": $gold-900));
+$theme-colors-border-subtle-dark: map-merge($theme-colors-border-subtle-dark, ("admin": $gold-700));
+
+// The rest of Bootstrap (re-imported variables keep the values above: !default)
+@import "bootstrap/scss/bootstrap";
+
+// Tokens Bootstrap doesn't cover, exposed as CSS variables for components
+:root {
+  --serve-admin-fill:   #{$gold-500};
+  --serve-admin-on:     #{$navy-900};
+  --serve-admin-text:   #{$gold-700};
+  --serve-admin-tint:   #{$gold-50};
+  --serve-font-heading: #{$font-heading};
+  --serve-radius-card:  #{$radius-card};
+  --serve-shadow-card:  #{$shadow-card};
+}
+
+// Gold is too light for text: make .text-admin use the readable shade
+.text-admin { color: $gold-700 !important; }
+.navbar-brand { font-family: $font-heading; font-weight: 600; }
