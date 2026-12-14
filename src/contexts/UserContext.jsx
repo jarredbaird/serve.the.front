@@ -42,7 +42,14 @@ const UserProvider = (props) => {
     const id = axios.interceptors.response.use(
       (res) => res,
       (err) => {
-        if (err.response?.status === 401 && axios.defaults.headers.common.Authorization) {
+        // Only sign out if the rejected request used the *current* token; a
+        // late 401 for an old token must not end a newer session.
+        const current = axios.defaults.headers.common.Authorization;
+        if (
+          err.response?.status === 401 &&
+          current &&
+          err.config?.headers?.Authorization === current
+        ) {
           setCurrentUser(null);
           setToken(null);
         }
@@ -57,21 +64,25 @@ const UserProvider = (props) => {
     // in flight, ignore its result so a stale user can't be restored.
     let cancelled = false;
     setLoading(true);
+    // Keep `loading` true until the profile request finishes, so private
+    // pages don't redirect to /signin on a refresh before the user is known.
     const loadCurrentUser = async () => {
       if (!token) {
         setCurrentUser(null);
+        setLoading(false);
         return;
       }
       try {
-        let { username } = jwtDecode(token);
-        let currentUser = await axios.get(`${BASE_URL}/users/${username}`);
-        if (!cancelled) setCurrentUser(currentUser.data);
-      } catch (e) {
+        const { username } = jwtDecode(token);
+        const res = await axios.get(`${BASE_URL}/users/${username}`);
+        if (!cancelled) setCurrentUser(res.data);
+      } catch {
         if (!cancelled) setCurrentUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
     loadCurrentUser();
-    setLoading(false);
     return () => {
       cancelled = true;
     };
