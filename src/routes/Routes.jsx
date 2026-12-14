@@ -10,6 +10,7 @@ import AdminHome from "../common/AdminHome";
 import PrivateRoute from "./PrivateRoute";
 import QualifyUserForm from "../users/QualifyUserForm";
 import ScheduleEventTemplateForm from "../events/ScheduleEventTemplateForm";
+import StyleGuide from "../styleguide/StyleGuide";
 
 function Routes() {
   return (
@@ -23,6 +24,8 @@ function Routes() {
       <Route path="/home/admin" element={<PrivateRoute><AdminHome /></PrivateRoute>} />
       <Route path="/signin" element={<SignInForm />} />
       <Route path="/signup" element={<SignupForm />} />
+      {/* Design-token reference; dev only, never in production builds */}
+      {import.meta.env.DEV && <Route path="/styleguide" element={<StyleGuide />} />}
       <Route path="*" element={<Navigate to="/home" replace />} />
     </RouterRoutes>
   );
