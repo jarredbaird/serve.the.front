@@ -8,6 +8,7 @@ import SignupForm from "../account/SignUpForm";
 import Home from "../common/Home";
 import AdminHome from "../common/AdminHome";
 import PrivateRoute from "./PrivateRoute";
+import AdminRoute from "./AdminRoute";
 import QualifyUserForm from "../users/QualifyUserForm";
 import ScheduleEventTemplateForm from "../events/ScheduleEventTemplateForm";
 import StyleGuide from "../styleguide/StyleGuide";
@@ -15,13 +16,13 @@ import StyleGuide from "../styleguide/StyleGuide";
 function Routes() {
   return (
     <RouterRoutes>
-      <Route path="/users/qualify" element={<PrivateRoute><QualifyUserForm /></PrivateRoute>} />
-      <Route path="/event-templates/create" element={<PrivateRoute><CreateEventTemplateForm /></PrivateRoute>} />
-      <Route path="/event-templates/schedule" element={<PrivateRoute><ScheduleEventTemplateForm /></PrivateRoute>} />
-      <Route path="/event-templates/view" element={<PrivateRoute><ShowEventTemplates /></PrivateRoute>} />
+      <Route path="/users/qualify" element={<AdminRoute><QualifyUserForm /></AdminRoute>} />
+      <Route path="/event-templates/create" element={<AdminRoute><CreateEventTemplateForm /></AdminRoute>} />
+      <Route path="/event-templates/schedule" element={<AdminRoute><ScheduleEventTemplateForm /></AdminRoute>} />
+      <Route path="/event-templates/view" element={<AdminRoute><ShowEventTemplates /></AdminRoute>} />
       <Route path="/authed" element={<PrivateRoute><Authed /></PrivateRoute>} />
       <Route path="/home" element={<PrivateRoute><Home /></PrivateRoute>} />
-      <Route path="/home/admin" element={<PrivateRoute><AdminHome /></PrivateRoute>} />
+      <Route path="/home/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
       <Route path="/signin" element={<SignInForm />} />
       <Route path="/signup" element={<SignupForm />} />
       {/* Design-token reference; dev only, never in production builds */}
