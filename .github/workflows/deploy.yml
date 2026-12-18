@@ -1,0 +1,86 @@
+# Deploys the React site to Azure Static Web Apps on every push to main (CU-86bd5gn2b).
+#
+# Signs in to Azure with OIDC as the id-serve-deploy identity (defined in
+# serve.the.back/infra), so no Azure keys are stored in GitHub. The API URL
+# and the Static Web App's deployment token are read from Azure at deploy
+# time instead of being saved as secrets.
+#
+# Skipped until the repo has the AZURE_CLIENT_ID, AZURE_TENANT_ID and
+# AZURE_SUBSCRIPTION_ID Actions *variables*.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-serve
+  CONTAINER_APP: ca-serve-api
+  STATIC_WEB_APP: swa-serve
+
+jobs:
+  deploy:
+    name: deploy to Azure Static Web Apps
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # lets azure/login request the OIDC token
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Look up the API URL and the deployment token
+        id: azure
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt
+          fqdn=$(az containerapp show -n "$CONTAINER_APP" -g "$RESOURCE_GROUP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          token=$(az staticwebapp secrets list -n "$STATIC_WEB_APP" -g "$RESOURCE_GROUP" \
+            --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "api_url=https://$fqdn" >> "$GITHUB_OUTPUT"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ steps.azure.outputs.api_url }}
+
+      - name: Upload to Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.azure.outputs.token }}
+          action: upload
+          app_location: build
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: Smoke test the site
+        run: |
+          host=$(az staticwebapp show -n "$STATIC_WEB_APP" -g "$RESOURCE_GROUP" --query defaultHostname -o tsv)
+          for path in / /signin; do
+            curl -fsS -o /dev/null "https://$host$path" && echo "ok $path"
+          done
+          echo "Live: https://$host"
