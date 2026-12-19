@@ -12,6 +12,8 @@ const SignInForm = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [formErrors, setFormErrors] = useState("");
+  // "Remember me" isn't sent to the API; it only decides where the token is kept.
+  const [remember, setRemember] = useState(false);
 
   // Already signed in? Go home. (Declarative redirect: calling navigate()
   // during render is not allowed in React Router v6.)
@@ -34,13 +36,13 @@ const SignInForm = () => {
       // };
 
       if (result.data.token) {
-        setToken(result.data.token);
+        setToken(result.data.token, { remember });
         navigate("/home");
       } else {
         setFormErrors(result.errors);
       }
     } catch (e) {
-      setFormErrors(e.message);
+      setFormErrors(e.response?.data?.error?.message ?? e.message);
     }
   };
 
@@ -92,9 +94,10 @@ const SignInForm = () => {
                 className="form-check-input"
                 id="remember"
                 name="remember"
-                onChange={handleChange}
+                checked={remember}
+                onChange={(evt) => setRemember(evt.target.checked)}
               />
-              <label className="form-check-label" htmlFor="exampleCheck1">
+              <label className="form-check-label" htmlFor="remember">
                 Remember me
               </label>
             </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
-import useLocalStorage from "../hooks/useLocalStorage";
+import useAuthToken from "../hooks/useAuthToken";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
@@ -21,14 +21,13 @@ const UserContext = React.createContext();
 const { Provider } = UserContext;
 
 const UserProvider = (props) => {
-  const [token, setToken] = useLocalStorage("serve-token");
+  const [token, setToken] = useAuthToken("serve-token");
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Drop a token that has expired or predates the uId claim, so we never
   // send one the API will reject. (Runs before the header is set below.)
   if (token && !isUsableToken(token)) {
-    localStorage.removeItem("serve-token");
     setToken(null);
   }
 
