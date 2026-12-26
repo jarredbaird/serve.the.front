@@ -1,9 +1,11 @@
 import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import "../account/AuthForm.css";
 import { DataContext } from "../contexts/DataContext";
 import FormSelectParts from "../common/FormSelectParts";
+import PageHeader from "../components/PageHeader";
+import FormError, { errorMessage } from "../components/FormError";
+import SubmitButton from "../components/SubmitButton";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
@@ -15,6 +17,7 @@ const CreateEventTemplateForm = () => {
   const initialMinistries = ministries.map((ministry) => ministry.mId);
 
   const [formErrors, setFormErrors] = useState("");
+  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState({
     ministries: [],
     roles: [],
@@ -34,6 +37,8 @@ const CreateEventTemplateForm = () => {
   const handleSubmit = async (evt) => {
     evt.preventDefault();
     const selectedRoles = selected.roles;
+    setBusy(true);
+    setFormErrors("");
     try {
       let result = await axios.post(`${BASE_URL}/event-templates/`, {
         ...formData,
@@ -51,108 +56,70 @@ const CreateEventTemplateForm = () => {
         setFormErrors(result.errors);
       }
     } catch (e) {
-      setFormErrors(e.response.data.error.message);
+      setFormErrors(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div>
-      {formErrors && formErrors.length ? (
-        <div className="alert alert-primary" role="alert">
-          {`${formErrors}`}
-        </div>
-      ) : null}
-      <h1 className="d-flex justify-content-center">
-        create new event template.
-      </h1>
-      <div className="card mx-auto m-3" style={{ width: "50rem" }}>
-        <div className="card-body">
-          <h4 className="d-flex justify-content-center">
-            you are here to create an event which will likely happen again in
-            the future.
-          </h4>
-          <h6 className="d-flex justify-content-center">
-            (e.g. kid&rsquo;s church every sunday, worship practice/serve every
-            sunday, etc)
-          </h6>
-          <form onSubmit={handleSubmit}>
-            <span>What do you want to name the event?</span>
-            <div className="form-floating mb-3">
-              <input
-                type="text"
-                className="form-control"
-                autoComplete="off"
-                id="etName"
-                name="etName"
-                aria-describedby="etName"
-                placeholder="God Event"
-                onChange={handleChange}
-              />
-              <label htmlFor="etName">event template name.</label>
-            </div>
-            <span>Describe it. Be sure to include all the details</span>
-            <div className="form-floating mb-3">
-              <textarea
-                type="text"
-                autoComplete="off"
-                className="form-control"
-                id="etDescr"
-                placeholder="The Godliest Event Ever!"
-                name="etDescr"
-                onChange={handleChange}
-              />
-              <label htmlFor="etDescr">event template description.</label>
-            </div>
+    <div className="form-page">
+      <PageHeader
+        title="New event template"
+        subtitle="Set up an event that repeats, like Sunday kids' church or worship practice, and the roles it needs."
+      />
+      <div className="serve-card">
+        <FormError message={formErrors} />
+        <form onSubmit={handleSubmit} className="serve-form">
+          <div>
+            <label htmlFor="etName" className="form-label">Template name</label>
+            <input type="text" className="form-control" autoComplete="off" id="etName" name="etName"
+              required onChange={handleChange} />
+          </div>
+          <div>
+            <label htmlFor="etDescr" className="form-label">Description</label>
+            <textarea className="form-control" autoComplete="off" id="etDescr" name="etDescr" rows={3}
+              aria-describedby="etDescrHelp" onChange={handleChange} />
+            <div id="etDescrHelp" className="form-text">Include the details volunteers need to know.</div>
+          </div>
 
+          <FormSelectParts
+            multiSelect={true}
+            label="Which ministries does it need?"
+            name="ministries"
+            options={ministries}
+            selected={selected}
+            sideEffect={{ name: "roles", options: roles, id: "rId" }}
+            keyToReveal="mId"
+            setSelected={setSelected}
+            shown={shown}
+            setShown={setShown}
+          />
+
+          {/* Once a ministry is picked, show its roles */}
+          {selected.ministries.length ? (
             <FormSelectParts
               multiSelect={true}
-              label="which ministries are they qualified for?"
-              name="ministries"
-              options={ministries}
+              label="Which roles does it need?"
+              name="roles"
+              options={roles}
               selected={selected}
-              sideEffect={{ name: "roles", options: roles, id: "rId" }}
-              keyToReveal="mId"
               setSelected={setSelected}
               shown={shown}
               setShown={setShown}
             />
+          ) : null}
 
-            {/* If one or more ministries have been selected, then display the roles */}
-            {selected.ministries.length ? (
-              <FormSelectParts
-                multiSelect={true}
-                label="which role(s) are they qualified for?"
-                name="roles"
-                options={roles}
-                selected={selected}
-                setSelected={setSelected}
-                shown={shown}
-                setShown={setShown}
-              />
+          <div className="serve-form__actions">
+            <SubmitButton busy={busy} busyLabel="Creating…" disabled={!selected.roles.length}>
+              Create template
+            </SubmitButton>
+            <Link className="btn btn-outline-secondary" to="/home/admin">Cancel</Link>
+            {!selected.roles.length ? (
+              <span className="form-text m-0">Pick at least one role first.</span>
             ) : null}
-            {selected.roles.length ? (
-              <button
-                type="submit"
-                className="btn btn-success"
-                onSubmit={handleSubmit}>
-                create event template! 🎉
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="btn btn-success"
-                disabled
-                onSubmit={handleSubmit}>
-                select roles first...
-              </button>
-            )}
-            <Link to="/home">
-              <button type="submit" className="btn btn-info m-1">
-                cancel.
-              </button>
-            </Link>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </div>
   );

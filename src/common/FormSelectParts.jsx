@@ -61,60 +61,57 @@ const FormSelectParts = ({
   };
 
   return (
-    <>
-      <br />
-      <span id={"label" + name}>{label}</span>
-      <br />
-      {options.map((option) => {
-        let idKey;
-        let nameKey;
-        switch (name) {
-          case "roles":
-            idKey = "rId";
-            nameKey = "rTitle";
-            break;
-          case "users":
-            idKey = "uId";
-            nameKey = "uName";
-            break;
-          case "ministries":
-            idKey = "mId";
-            nameKey = "mName";
-            break;
-          default:
-            console.log("something is wrong");
-        }
+    <fieldset className="choice-group">
+      <legend className="form-label choice-group__legend" id={"label" + name}>{label}</legend>
+      <div className="choice-group__options">
+        {options.map((option) => {
+          let idKey;
+          let nameKey;
+          switch (name) {
+            case "roles":
+              idKey = "rId";
+              nameKey = "rTitle";
+              break;
+            case "users":
+              idKey = "uId";
+              nameKey = "uName";
+              break;
+            case "ministries":
+              idKey = "mId";
+              nameKey = "mName";
+              break;
+            default:
+              console.log("something is wrong");
+          }
 
-        const id = option[idKey];
-        const text = option[nameKey];
-        if (shown[name] && shown[name].includes(id)) {
-          return (
-            <span key={name + id}>
-              <input
-                type="checkbox"
-                className="btn-check"
-                name={name}
-                id={name + id}
-                autoComplete="off"
-                checked={
-                  selected[name] && selected[name].includes(id) ? true : false
-                }
-                value={id}
-                onChange={handleChange}
-              />
-              <label className="btn btn-outline-primary" htmlFor={name + id}>
-                {name === "roles" ? (
-                  <span style={{ fontSize: "0.7rem" }}>{option.mName} / </span>
-                ) : null}
-                {text}
-              </label>
-            </span>
-          );
-        }
-        return null;
-      })}
-      <br />
-    </>
+          const id = option[idKey];
+          const text = option[nameKey];
+          if (shown[name] && shown[name].includes(id)) {
+            return (
+              <span key={name + id}>
+                <input
+                  type="checkbox"
+                  className="btn-check"
+                  name={name}
+                  id={name + id}
+                  autoComplete="off"
+                  checked={selected[name] && selected[name].includes(id) ? true : false}
+                  value={id}
+                  onChange={handleChange}
+                />
+                <label className="btn btn-outline-primary choice-group__option" htmlFor={name + id}>
+                  {text}
+                  {name === "roles" && option.mName ? (
+                    <span className="choice-group__meta"> · {option.mName}</span>
+                  ) : null}
+                </label>
+              </span>
+            );
+          }
+          return null;
+        })}
+      </div>
+    </fieldset>
   );
 };
 
