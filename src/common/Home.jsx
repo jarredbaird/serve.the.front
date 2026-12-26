@@ -1,16 +1,6 @@
 import React from "react";
-import ShowEventTemplates from "../events/ShowEventTemplates";
-import ShowQualifiedRoles from "../roles/ShowQualifiedRoles";
+import VolunteerHome from "../volunteer/VolunteerHome";
 
-const Home = () => {
-  return (
-    <div className="row m-1">
-      <div className="col-3 ">
-        <ShowEventTemplates />
-      </div>
-      <ShowQualifiedRoles />
-    </div>
-  );
-};
+const Home = () => <VolunteerHome />;
 
 export default Home;
