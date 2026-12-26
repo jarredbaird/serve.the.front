@@ -1,4 +1,9 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import PageHeader from "../components/PageHeader";
+import Card from "../components/Card";
+import EmptyState from "../components/EmptyState";
+import RoleBadge from "../components/RoleBadge";
 
 // Dev-only reference page for the design tokens (route: /styleguide).
 // Not shipped in production builds — see routes/Routes.jsx.
@@ -68,7 +73,7 @@ const StyleGuide = () => (
 
     <section className="mb-4">
       <h2 className="h5">Type</h2>
-      <h1 className="mb-1">Heading 1 · Source Serif 4</h1>
+      <h1 className="mb-1">Heading 1 · Outfit</h1>
       <h2 className="mb-1">Heading 2 · Sunday Morning Service</h2>
       <h3 className="mb-2">Heading 3 · Open roles</h3>
       <p className="mb-1">
@@ -92,6 +97,26 @@ const StyleGuide = () => (
         <span className="badge text-bg-primary">Vocals</span>
         <span className="badge text-bg-light">Open</span>
         <span className="text-admin fw-semibold">Admin text (gold-700)</span>
+      </div>
+    </section>
+
+    <section className="mb-4">
+      <h2 className="h5">Shared components</h2>
+      <div className="d-flex flex-column gap-3">
+        <PageHeader
+          title="Welcome back, Sam"
+          subtitle="PageHeader: one h1, a line under it and optional actions."
+          actions={<Link className="btn btn-primary" to="/home">An action</Link>}
+        />
+        <Card title="Card with a title">
+          <p className="mb-0">Card: the shared white panel. Use <code>as=&quot;article&quot;</code> for an item in a list.</p>
+        </Card>
+        <EmptyState title="No shifts yet" action={<Link to="/home">Find an open spot</Link>}>
+          EmptyState: what a list shows when it has nothing in it.
+        </EmptyState>
+        <div className="d-flex gap-2 align-items-center">
+          <RoleBadge role="admin" /> <RoleBadge role="volunteer" />
+        </div>
       </div>
     </section>
 
