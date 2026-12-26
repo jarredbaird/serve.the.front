@@ -1,15 +1,14 @@
-import NavBar from "./common/NavBar";
+import AppShell from "./components/AppShell";
 import { DataProvider } from "./contexts/DataContext";
 import Routes from "./routes/Routes";
 
 const InTheBeginning = () => {
   return (
-    <div>
-      <NavBar />
+    <AppShell>
       <DataProvider>
         <Routes />
       </DataProvider>
-    </div>
+    </AppShell>
   );
 };
 

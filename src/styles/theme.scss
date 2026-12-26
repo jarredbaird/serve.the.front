@@ -84,4 +84,7 @@ $theme-colors-border-subtle-dark: map-merge($theme-colors-border-subtle-dark, ("
 
 // Gold is too light for text: make .text-admin use the readable shade
 .text-admin { color: $gold-700 !important; }
-.navbar-brand { font-family: $font-heading; font-weight: 600; }
+.navbar-brand { font-family: $font-heading; font-weight: 700; }
+
+// Shared layout and components
+@import "components";
