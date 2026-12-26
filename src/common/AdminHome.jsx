@@ -1,22 +1,6 @@
 import React from "react";
-import ShowScheduledEvents from "../events/ShowScheduledRoles";
-import ShowEventTemplates from "../events/ShowEventTemplates";
-import ShowUsers from "../users/ShowUsers";
+import AdminDashboard from "../admin/AdminDashboard";
 
-const AdminHome = () => {
-  return (
-    <div className="row m-1">
-      <div className="col-3 ">
-        <ShowEventTemplates />
-      </div>
-      <div className="col-6">
-        <ShowScheduledEvents />
-      </div>
-      <div className="col-3">
-        <ShowUsers />
-      </div>
-    </div>
-  );
-};
+const AdminHome = () => <AdminDashboard />;
 
 export default AdminHome;
