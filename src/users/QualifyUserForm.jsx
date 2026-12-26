@@ -1,9 +1,11 @@
 import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import "../account/AuthForm.css";
 import { DataContext } from "../contexts/DataContext";
 import FormSelectParts from "../common/FormSelectParts";
+import PageHeader from "../components/PageHeader";
+import FormError, { errorMessage } from "../components/FormError";
+import SubmitButton from "../components/SubmitButton";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
@@ -14,6 +16,7 @@ const QualifyUserForm = () => {
 
   const navigate = useNavigate();
   const [formErrors, setFormErrors] = useState("");
+  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState({
     users: [],
     ministries: [],
@@ -28,6 +31,8 @@ const QualifyUserForm = () => {
 
   const handleSubmit = async (evt) => {
     evt.preventDefault();
+    setBusy(true);
+    setFormErrors("");
     try {
       let result = await axios.post(
         `${BASE_URL}/users/qualify/${selected.users[0]}`,
@@ -44,94 +49,67 @@ const QualifyUserForm = () => {
         setFormErrors(result.errors);
       }
     } catch (e) {
-      setFormErrors(e.response.data.error.message);
+      setFormErrors(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div>
-      {formErrors && formErrors.length ? (
-        <div className="alert alert-primary" role="alert">
-          {`${formErrors}`}
-        </div>
-      ) : null}
-      <h1 className="d-flex justify-content-center">
-        certify a volunteer for roles.
-      </h1>
-      <div className="card mx-auto m-3" style={{ width: "50rem" }}>
-        <div className="card-body">
-          <h4 className="d-flex justify-content-center">
-            you are here to release a volunteer to serve in a particular role.
-          </h4>
-          <h6 className="d-flex justify-content-center">
-            (e.g. maxwell has been trained and can now work the espresso
-            machine. you would add the &ldquo;barista master&rdquo; role to his profile)
-          </h6>
-          <form onSubmit={handleSubmit}>
-            {/* Show the users first... */}
+    <div className="form-page">
+      <PageHeader
+        title="Training"
+        subtitle="When someone has been trained for a role, add it here so they can take open spots in it."
+      />
+      <div className="serve-card">
+        <FormError message={formErrors} />
+        <form onSubmit={handleSubmit} className="serve-form">
+          <FormSelectParts
+            multiSelect={false}
+            label="Who was trained?"
+            name="users"
+            options={users}
+            selected={selected}
+            setSelected={setSelected}
+            shown={shown}
+            setShown={setShown}
+          />
+
+          {selected.users.length ? (
             <FormSelectParts
-              multiSelect={false}
-              label="which user are we talkin' about?"
-              name="users"
-              options={users}
+              multiSelect={true}
+              label="Which ministries?"
+              name="ministries"
+              options={ministries}
+              selected={selected}
+              sideEffect={{ name: "roles", options: roles, id: "rId" }}
+              keyToReveal="mId"
+              setSelected={setSelected}
+              shown={shown}
+              setShown={setShown}
+            />
+          ) : null}
+
+          {selected.ministries.length ? (
+            <FormSelectParts
+              multiSelect={true}
+              label="Which roles can they now serve in?"
+              name="roles"
+              options={roles}
               selected={selected}
               setSelected={setSelected}
               shown={shown}
               setShown={setShown}
             />
-            {/* If a user has been selected, then display the ministries */}
+          ) : null}
 
-            {selected.users.length ? (
-              <FormSelectParts
-                multiSelect={true}
-                label="which ministries are they qualified for?"
-                name="ministries"
-                options={ministries}
-                selected={selected}
-                sideEffect={{ name: "roles", options: roles, id: "rId" }}
-                keyToReveal="mId"
-                setSelected={setSelected}
-                shown={shown}
-                setShown={setShown}
-              />
-            ) : null}
-
-            {/* If one or more ministries have been selected, then display the roles */}
-            {selected.ministries.length ? (
-              <FormSelectParts
-                multiSelect={true}
-                label="which role(s) are they qualified for?"
-                name="roles"
-                options={roles}
-                selected={selected}
-                setSelected={setSelected}
-                shown={shown}
-                setShown={setShown}
-              />
-            ) : null}
-            {selected.roles.length ? (
-              <button
-                type="submit"
-                className="btn btn-success"
-                onSubmit={handleSubmit}>
-                certify! 🎉.
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="btn btn-success"
-                disabled
-                onSubmit={handleSubmit}>
-                certify! 🎉.
-              </button>
-            )}
-            <Link to="/home">
-              <button type="submit" className="btn btn-info m-1">
-                cancel.
-              </button>
-            </Link>
-          </form>
-        </div>
+          <div className="serve-form__actions">
+            <SubmitButton busy={busy} busyLabel="Saving…" disabled={!selected.roles.length}>
+              Add trained roles
+            </SubmitButton>
+            <Link className="btn btn-outline-secondary" to="/home/admin">Cancel</Link>
+          </div>
+        </form>
       </div>
     </div>
   );

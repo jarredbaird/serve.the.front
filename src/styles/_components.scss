@@ -1,3 +1,6 @@
+// Form styles live in their own file (CU-86bd4axct).
+@import "forms";
+
 // Shared layout and components (CU-86bd4axcm). Uses the tokens in _tokens.scss.
 // Loaded from theme.scss after Bootstrap, so Bootstrap's mixins and
 // breakpoints are available here.
@@ -283,3 +286,4 @@
   &--admin { background: $gold-500; color: $navy-900; }
   &--volunteer { background: $navy-50; color: $navy-600; }
 }
+
