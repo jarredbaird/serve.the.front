@@ -5,6 +5,8 @@ import CreateEventTemplateForm from "../events/CreateEventTemplateForm";
 import ShowEventTemplates from "../events/ShowEventTemplates";
 import SignInForm from "../account/SignInForm";
 import SignupForm from "../account/SignUpForm";
+import ForgotPasswordForm from "../account/ForgotPasswordForm";
+import ResetPasswordForm from "../account/ResetPasswordForm";
 import Home from "../common/Home";
 import AdminHome from "../common/AdminHome";
 import PrivateRoute from "./PrivateRoute";
@@ -25,6 +27,8 @@ function Routes() {
       <Route path="/home/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
       <Route path="/signin" element={<SignInForm />} />
       <Route path="/signup" element={<SignupForm />} />
+      <Route path="/forgot-password" element={<ForgotPasswordForm />} />
+      <Route path="/reset-password" element={<ResetPasswordForm />} />
       {/* Design-token reference; dev only, never in production builds */}
       {import.meta.env.DEV && <Route path="/styleguide" element={<StyleGuide />} />}
       <Route path="*" element={<Navigate to="/home" replace />} />
