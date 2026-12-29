@@ -62,6 +62,7 @@ const SignInForm = () => {
             <label htmlFor="password" className="form-label">Password</label>
             <input type="password" className="form-control" autoComplete="current-password" id="password"
               name="password" required value={formData.password} onChange={handleChange} />
+            <div className="form-text"><Link to="/forgot-password">Forgot password?</Link></div>
           </div>
           <div className="form-check">
             <input type="checkbox" className="form-check-input" id="remember" name="remember"
